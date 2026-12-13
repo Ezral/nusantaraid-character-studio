@@ -14,6 +14,9 @@
     "build:scene": "node build-scene.mjs",
     "test:scene": "node tests/world-scene.cjs",
     "test:number-editor": "node tests/number-editor.cjs",
-    "test:grounding": "node tests/grounding.cjs"
+    "test:grounding": "node tests/grounding.cjs",
+    "build:nameplate": "node build-nameplate.mjs",
+    "test:identity": "node tests/identity.cjs",
+    "test:identity-map": "node tests/identity-map.cjs"
   }
 }

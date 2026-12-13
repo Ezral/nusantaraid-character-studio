@@ -1,4 +1,4 @@
-import {setMapScene} from './map-scene.js?v=20261020-ground21';
+import {setMapScene} from './map-scene.js?v=20261213-identity1';
 const $=id=>document.getElementById(id);
 let theme='light',aura=false,opacity=50,size=100,effect=null,loading=null,refresh=()=>{};
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');

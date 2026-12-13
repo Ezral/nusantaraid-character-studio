@@ -1,3 +1,4 @@
+import glMatrix from 'Utils/gl-matrix.js';
 import {createWorldAura} from './world-aura.js';
 import Configs from 'Core/Configs.js';
 import Thread from 'Core/Thread.js';
@@ -25,6 +26,8 @@ const notify=(type,extra={})=>parent.postMessage({type,map,...extra},location.or
 function view(){if(!ready)return;Camera.angle[0]=Camera.angleFinal[0]=235;Camera.angle[1]=Camera.angleFinal[1]=heading*45;Camera.zoom=Camera.zoomFinal=210/zoom;}
 // Same-origin bridge: no image serialization, no game connection, one texture per scene.
 window.studioScene={setCharacter(canvas,settings){source=canvas;dirty=true;if(settings)auraSettings=settings;},setView(d,z){heading=d;zoom=z;view();},inspect(){return {map,ready,heading,zoom,position:Array.from(spot.position),cameraZoom:Camera.zoom,spritePixelsPerUnit:175/spot.xSize,characterHeightOffset:.2,characterZIndex:150,auraReady:!!worldAura?.ready()};}};
+const nameMatrix=glMatrix.mat4.create();let identityRevision=-1;
+window.studioScene.setIdentity=data=>{if(!data||data.revision===identityRevision)return;identityRevision=data.revision;Object.assign(spot.display,{name:data.name,party_name:data.party,guild_name:data.guild});spot.display.setEmblem(data.emblem,null);spot.display.update();spot.display.display=!!(data.name||data.party||data.guild||data.emblem);if(!spot.display.display)spot.display.remove();};
 const renderEntities=EntityManager.render;
 EntityManager.render=function(gl,mv,projection,fog,effects){
  renderEntities.call(this,gl,mv,projection,fog,effects);
@@ -38,6 +41,8 @@ EntityManager.render=function(gl,mv,projection,fog,effects){
  SpriteRenderer.xSize=spot.xSize;SpriteRenderer.ySize=spot.ySize;SpriteRenderer.position.set(spot.position);SpriteRenderer.position[2]+=.2;SpriteRenderer.size.set([source.width,source.height]);SpriteRenderer.offset.set([0,0]);SpriteRenderer.color.set([1,1,1,1]);SpriteRenderer.angle=0;SpriteRenderer.depth=0;SpriteRenderer.zIndex=150;SpriteRenderer.shadow=1;SpriteRenderer.sprite=null;SpriteRenderer.image.texture=texture;SpriteRenderer.image.palette=null;
  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
  SpriteRenderer.runWithDepth(true,true,false,()=>SpriteRenderer.render(false));SpriteRenderer.unbind(gl);
+ // Native EntityRender billboard and EntityDisplay positioning keep the text screen-facing.
+ if(spot.display.display){glMatrix.mat4.translate(nameMatrix,mv,[spot.position[0]+.5,-spot.position[2],spot.position[1]+.5]);for(const i of [0,1,2,4,5,6,8,9,10])nameMatrix[i]=[0,5,10].includes(i)?1:0;glMatrix.mat4.multiply(nameMatrix,projection,nameMatrix);spot.display.render(nameMatrix);}
 };
 MapRenderer.onLoad=()=>{
  const positions={prontera:[156,180],glast_01:[200,265]};
